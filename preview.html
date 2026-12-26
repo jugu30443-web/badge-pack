@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>徽章包预览 · 统一版</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0f1115;color:#e8ecf3;font:14px/1.5 -apple-system,PingFang SC,Noto Sans SC,sans-serif}
+header{position:sticky;top:0;background:#0f1115ee;backdrop-filter:blur(8px);padding:10px 12px;border-bottom:1px solid #222836;z-index:9}
+h1{font-size:16px;margin:0 0 8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{padding:6px 10px;border-radius:999px;background:#1a1f2a;border:1px solid #2a3140;cursor:pointer;font-size:12px}
+.tab.on{background:#2b6cff;border-color:#2b6cff}
+#q{margin-top:8px;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid #2a3140;background:#141922;color:#e8ecf3}
+#info{font-size:12px;color:#93a0b5;margin-top:6px}
+main{padding:10px 12px 60px}
+section{margin:18px 0}
+h2{font-size:13px;color:#9fb4d0;margin:0 0 6px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.cell{background:#151a22;border:1px solid #222a36;border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:56px}
+.cell img{max-height:34px;max-width:100%;object-fit:contain}
+.cell .nm{font-size:11px;color:#c6d1e2;text-align:center;word-break:break-all;line-height:1.25}
+#st{padding:20px;color:#8a97aa}
+</style></head>
+<body>
+<header>
+  <h1>徽章包预览 · 统一版</h1>
+  <div class="tabs" id="tabs"></div>
+  <input id="q" placeholder="搜索徽章名（如 4K / HDR / 杜比 / Netflix）…">
+  <div id="info">加载中…</div>
+</header>
+<main id="out"><div id="st">加载中…</div></main>
+<script>
+const PACK='https://cdn.jsdelivr.net/gh/jugu30443-web/badge-pack@main/badge-pack-unified.json';
+const tabs=document.getElementById('tabs'),out=document.getElementById('out'),info=document.getElementById('info'),q=document.getElementById('q');
+let data=null,cur='all';
+fetch(PACK).then(r=>r.json()).then(d=>{data=d;buildTabs();render();}).catch(e=>{out.innerHTML='<div id="st">加载失败：'+e+'</div>';});
+function buildTabs(){
+  const t=[['all','全部 '+data.filters.length]]; data.groups.forEach(g=>t.push([g.id,g.name||g.id]));
+  tabs.innerHTML=''; t.forEach(([id,name])=>{const b=document.createElement('div');b.className='tab'+(cur===id?' on':'');b.textContent=name;
+    b.onclick=()=>{cur=id;buildTabs();render();};tabs.appendChild(b);});
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function render(){
+  const kw=(q.value||'').trim().toLowerCase();
+  const gmap={}; (data.groups||[]).forEach(g=>gmap[g.id]=g.name||g.id);
+  const fs=(data.filters||[]).filter(f=>(cur==='all'||f.groupId===cur)&&(!kw||(f.name||'').toLowerCase().includes(kw)));
+  info.textContent='共 '+data.filters.length+' 条 / '+data.groups.length+' 组'+(kw?(' · 匹配 '+fs.length):'');
+  const by={}; fs.forEach(f=>{(by[f.groupId]=by[f.groupId]||[]).push(f);});
+  let h='';
+  data.groups.forEach(g=>{const arr=by[g.id]; if(!arr||!arr.length)return;
+    h+='<section><h2>'+esc(gmap[g.id])+' <span style="color:#5d6b80">'+arr.length+'</span></h2><div class="grid">';
+    arr.forEach(f=>{h+='<div class="cell" title="'+esc(f.pattern||'')+'"><img loading="lazy" src="'+f.imageURL+'"><div class="nm">'+esc(f.name||'')+'</div></div>';});
+    h+='</div></section>';});
+  out.innerHTML=h||'<div id="st">没有匹配的徽章</div>';
+}
+q.oninput=()=>{ if(data) render(); };
+</script></body></html>
