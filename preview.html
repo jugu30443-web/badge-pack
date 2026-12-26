@@ -31,10 +31,9 @@ h2{font-size:13px;color:#9fb4d0;margin:0 0 6px;font-weight:600}
 </header>
 <main id="out"><div id="st">加载中…</div></main>
 <script>
-const PACK=window.__PACK__;
 const tabs=document.getElementById('tabs'),out=document.getElementById('out'),info=document.getElementById('info'),q=document.getElementById('q');
 let data=null,cur='all';
-fetch(PACK).then(r=>r.json()).then(d=>{data=d;buildTabs();render();}).catch(e=>{out.innerHTML='<div id="st">加载失败：'+e+'</div>';});
+data=window.__PACK__;buildTabs();render();
 function buildTabs(){
   const t=[['all','全部 '+data.filters.length]]; data.groups.forEach(g=>t.push([g.id,g.name||g.id]));
   tabs.innerHTML=''; t.forEach(([id,name])=>{const b=document.createElement('div');b.className='tab'+(cur===id?' on':'');b.textContent=name;
